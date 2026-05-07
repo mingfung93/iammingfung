@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MINGFUNG | Terminal Access</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-purple: #9d00ff;
+            --bg-dark: #000212;
+            --text-main: rgba(255, 255, 255, 0.9);
+            --text-mono: #00ffaa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none; /* Custom cyber cursor */
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'Share Tech Mono', monospace;
+            color: var(--text-main);
+            position: relative;
+        }
+
+        /* Scanline Overlay Effect */
+        body::before {
+            content: " ";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(rgba(0, 0, 0, 0.1) 50%, rgba(0, 0, 0, 0) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 99;
+        }
+
+        /* --- BACKGROUND LAYER --- */
+        .cyber-city-bg {
+            position: absolute;
+            inset: 0;
+            background-image: url('image_1.png'); /* The enhanced deeper city image */
+            background-size: cover;
+            background-position: center;
+            opacity: 0.6;
+            z-index: 1;
+            transform: scale(1.05); /* Extra room for parallax */
+            transition: transform 0.1s ease-out;
+        }
+
+        /* --- INTERACTIVE TEXT CONTAINER --- */
+        .main-stage {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            pointer-events: auto; /* Re-enable pointer events for the core content */
+        }
+
+        h1.interactive-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(3rem, 10vw, 8rem);
+            text-transform: uppercase;
+            letter-spacing: 15px;
+            margin: 0;
+            position: relative;
+            color: transparent;
+            -webkit-text-stroke: 1px var(--neon-blue);
+            transition: all 0.2s ease;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        /* Default glow */
+        h1.interactive-text::before {
+            content: "I'M MINGFUNG";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            color: var(--neon-blue);
+            opacity: 1;
+            transition: all 0.2s ease;
+            filter: blur(5px) brightness(1.2);
+        }
+
+        h1.interactive-text::after {
+            content: "I'M MINGFUNG";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            color: var(--neon-purple);
+            opacity: 0.8;
+            mix-blend-mode: color-dodge;
+            filter: blur(15px);
+            transition: all 0.3s ease;
+        }
+
+        /* --- INTERACTION STATES (MOUSE/TOUCH) --- */
+        
+        /* State 1: Hover or Active Touch */
+        h1.interactive-text.active, 
+        h1.interactive-text:hover {
+            color: white;
+            -webkit-text-stroke: 0.5px white;
+            transform: scale(1.02);
+            letter-spacing: 18px;
+        }
+
+        h1.interactive-text.active::before,
+        h1.interactive-text:hover::before {
+            color: white;
+            filter: blur(15px) brightness(1.5);
+            animation: textGlitch 0.4s infinite alternate-reverse;
+        }
+
+        h1.interactive-text.active::after,
+        h1.interactive-text:hover::after {
+            filter: blur(35px) brightness(2);
+        }
+
+        /* --- CUSTOM CYBER CURSOR --- */
+        .cyber-cursor {
+            position: fixed;
+            width: 30px;
+            height: 30px;
+            border: 2px solid var(--neon-blue);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 100;
+            transition: transform 0.05s ease-out, border-color 0.2s ease;
+            transform: translate(-50%, -50%);
+        }
+
+        .cyber-cursor::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 4px;
+            height: 4px;
+            background: var(--neon-blue);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .cyber-cursor.on-interactive {
+            transform: translate(-50%, -50%) scale(1.5);
+            border-color: var(--neon-purple);
+            background: rgba(157, 0, 255, 0.1);
+        }
+
+        @keyframes textGlitch {
+            0% { transform: translate(0); text-shadow: 2px 0 red, -2px 0 cyan; }
+            20% { transform: translate(-3px, 2px); }
+            40% { transform: translate(-3px, -2px); text-shadow: -2px 0 red, 2px 0 cyan; }
+            60% { transform: translate(3px, 2px); }
+            80% { transform: translate(3px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="cyber-city-bg" id="bgLayer"></div>
+    <div class="cyber-cursor" id="customCursor"></div>
+
+    <div class="main-stage">
+        <h1 class="interactive-text" id="mingfung">I'M MINGFUNG</h1>
+    </div>
+
+    <script>
+        const bgLayer = document.getElementById('bgLayer');
+        const customCursor = document.getElementById('customCursor');
+        const mingfungText = document.getElementById('mingfung');
+
+        // --- MOUSE & TOUCH PARALLAX EFFECT ---
+        function handleInteractionMove(e) {
+            let x, y;
+
+            if (e.touches) { // Touch event
+                x = e.touches[0].clientX;
+                y = e.touches[0].clientY;
+            } else { // Mouse event
+                x = e.clientX;
+                y = e.clientY;
+                // Move custom cursor
+                customCursor.style.left = `${x}px`;
+                customCursor.style.top = `${y}px`;
+            }
+
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            const tiltX = (centerX - x) * 0.02; // Strength
+            const tiltY = (centerY - y) * 0.02; // Strength
+
+            bgLayer.style.transform = `scale(1.05) translate(${tiltX}px, ${tiltY}px)`;
+        }
+
+        document.addEventListener('mousemove', handleInteractionMove);
+        document.addEventListener('touchmove', handleInteractionMove, { passive: true });
+
+        // --- INTERACTIVE TEXT STATE CHANGES ---
+
+        // Mouse Hover States
+        mingfungText.addEventListener('mouseenter', () => {
+            customCursor.classList.add('on-interactive');
+        });
+
+        mingfungText.addEventListener('mouseleave', () => {
+            customCursor.classList.remove('on-interactive');
+            mingfungText.classList.remove('active'); // Remove touch state
+        });
+
+        // Touch Active States (simulate hover/tap)
+        mingfungText.addEventListener('touchstart', (e) => {
+            e.preventDefault(); // Prevent scrolling on tap
+            mingfungText.classList.add('active');
+        }, { passive: false });
+
+        mingfungText.addEventListener('touchend', () => {
+            mingfungText.classList.remove('active');
+        });
+
+    </script>
+</body>
+</html>
